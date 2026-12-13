@@ -1,8 +1,6 @@
 package server;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.ServerSocket;
 import java.net.Socket;
 
@@ -16,25 +14,14 @@ public class ServerMain {
             System.out.println("Server started on port " + PORT);
             System.out.println("Waiting for a client...");
 
-            // the program stops until a client connects through the port
-            try (Socket socket = server.accept();
-                 BufferedReader bf = new BufferedReader(new InputStreamReader(socket.getInputStream()))) {
-                System.out.println("Client accepted");
-
-                String line;
-                while ((line = bf.readLine()) != null) {
-                    System.out.println(line);
-                }
-
-            } catch (IOException e) {
-                System.out.println("Client disconnected");
+            while (true) {
+                Socket socket = server.accept();
+                Thread thread = new Thread(new ClientHandler(socket));
+                thread.start();
             }
 
-            System.out.println("Closing server");
-
         } catch (IOException ex) {
-            System.out.println("IO Exception");
-            System.out.println(ex.getMessage());
+            System.out.println("Server error: " + ex.getMessage());
         }
     }
 }
